@@ -2,9 +2,9 @@
 
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const PAID = "#257de0";
-const OPEN = "#f47230";
-const SINGLE = "#257de0";
+const PAID = "#1b1b1f";
+const OPEN = "#e30613";
+const SINGLE = "#1b1b1f";
 const GRID = "#ececee";
 const AXIS = "#6b6b75";
 

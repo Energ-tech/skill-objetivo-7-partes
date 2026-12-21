@@ -212,6 +212,10 @@ begin
   v_company := coalesce((v_new->>'company_id')::uuid, (v_old->>'company_id')::uuid);
   v_id := coalesce(v_new->>'id', v_old->>'id');
   if v_company is null then return coalesce(new, old); end if;
+  -- Exclusão em cascata da própria empresa: não há onde registrar
+  if tg_op = 'DELETE' and not exists (select 1 from public.companies where id = v_company) then
+    return old;
+  end if;
   if tg_op = 'UPDATE' then
     select array_agg(key) into v_fields
     from jsonb_each(v_new) n

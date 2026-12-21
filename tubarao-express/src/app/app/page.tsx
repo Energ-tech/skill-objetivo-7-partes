@@ -21,8 +21,8 @@ import { WelcomeToast } from "./_dashboard/welcome-toast";
 import { DriverHome } from "./_dashboard/driver-home";
 import {
   CategoryDonut, FinesStatusChart, FuelCharts, MonthlyCostsChart, VehicleCostsChart, WorkOrdersChart,
-  CATEGORY_LABELS, type CostCategory,
 } from "./_dashboard/charts";
+import { CATEGORY_LABELS, type CostCategory } from "./_dashboard/categories";
 
 export const metadata: Metadata = { title: "Dashboard" };
 

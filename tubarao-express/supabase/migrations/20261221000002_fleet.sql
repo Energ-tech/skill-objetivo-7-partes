@@ -544,20 +544,20 @@ begin
   new.distance_km := null; new.km_per_liter := null; new.cost_per_km := null;
   if prev.odometer_km is not null then
     if new.odometer_km <= prev.odometer_km then
-      v_flags := v_flags || 'odometro_regressivo';
+      v_flags := array_append(v_flags, 'odometro_regressivo');
     else
       new.distance_km := new.odometer_km - prev.odometer_km;
       new.km_per_liter := round(new.distance_km / new.liters, 2);
       new.cost_per_km := round(new.total_amount / new.distance_km, 4);
-      if new.distance_km > 3000 then v_flags := v_flags || 'distancia_elevada'; end if;
+      if new.distance_km > 3000 then v_flags := array_append(v_flags, 'distancia_elevada'); end if;
     end if;
   end if;
 
   if v.tank_capacity_l is not null and new.liters > v.tank_capacity_l * 1.05 then
-    v_flags := v_flags || 'litros_acima_tanque';
+    v_flags := array_append(v_flags, 'litros_acima_tanque');
   end if;
   if abs(new.total_amount - round(new.liters * new.price_per_liter, 2)) > greatest(1, new.total_amount * 0.01) then
-    v_flags := v_flags || 'valor_divergente';
+    v_flags := array_append(v_flags, 'valor_divergente');
   end if;
   if new.km_per_liter is not null then
     select avg(km_per_liter) into avg_kml from (
@@ -566,14 +566,14 @@ begin
        order by fueled_at desc limit 10) t;
     avg_kml := coalesce(avg_kml, v.expected_km_per_l);
     if avg_kml is not null and avg_kml > 0 then
-      if new.km_per_liter < avg_kml * 0.75 then v_flags := v_flags || 'consumo_abaixo_padrao';
-      elsif new.km_per_liter > avg_kml * 1.35 then v_flags := v_flags || 'consumo_acima_padrao';
+      if new.km_per_liter < avg_kml * 0.75 then v_flags := array_append(v_flags, 'consumo_abaixo_padrao');
+      elsif new.km_per_liter > avg_kml * 1.35 then v_flags := array_append(v_flags, 'consumo_acima_padrao');
       end if;
     end if;
   end if;
   if exists (select 1 from public.fuel_entries where vehicle_id = new.vehicle_id and id <> new.id
                and abs(extract(epoch from (fueled_at - new.fueled_at))) < 2 * 3600) then
-    v_flags := v_flags || 'abastecimento_proximo';
+    v_flags := array_append(v_flags, 'abastecimento_proximo');
   end if;
   new.flags := v_flags;
   return new;

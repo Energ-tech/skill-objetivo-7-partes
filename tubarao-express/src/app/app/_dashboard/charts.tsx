@@ -5,15 +5,8 @@ import {
 } from "recharts";
 import { fmtMoney, fmtNumber } from "@/lib/format";
 
-export const CATEGORY_COLORS = { fuel: "#257de0", maintenance: "#f47230", tires: "#00b894", fines: "#f2a600" } as const;
-export const CATEGORY_LABELS = { fuel: "Combustível", maintenance: "Manutenção", tires: "Pneus", fines: "Multas" } as const;
-export type CostCategory = keyof typeof CATEGORY_COLORS;
+import { CATEGORY_COLORS, CATEGORY_LABELS, monthLabel, type CostCategory } from "./categories";
 
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-export const monthLabel = (ym: string) => {
-  const [y, m] = ym.split("-");
-  return `${MONTHS[Number(m) - 1]}/${y.slice(2)}`;
-};
 const compactMoney = (v: number) =>
   v >= 1_000_000 ? `R$ ${fmtNumber(v / 1_000_000, 1)} mi` : v >= 1000 ? `R$ ${fmtNumber(v / 1000, 0)} mil` : `R$ ${fmtNumber(v, 0)}`;
 
@@ -55,7 +48,7 @@ export function VehicleCostsChart({ data }: { data: { plate: string; total: numb
         <XAxis type="number" tickFormatter={(v) => compactMoney(Number(v))} {...axis} />
         <YAxis type="category" dataKey="plate" width={76} {...axis} tick={{ fontSize: 11, fill: "#3f3f46", fontFamily: "monospace" }} />
         <Tooltip formatter={(v) => [fmtMoney(Number(v)), "Custo"]} contentStyle={tooltipStyle} cursor={{ fill: "#f6f6f7" }} />
-        <Bar dataKey="total" name="Custo" fill="#257de0" radius={[0, 4, 4, 0]} maxBarSize={20} />
+        <Bar dataKey="total" name="Custo" fill="#1b1b1f" radius={[0, 4, 4, 0]} maxBarSize={20} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -66,7 +59,7 @@ export function CategoryDonut({ data }: { data: { key: CostCategory; value: numb
   const total = items.reduce((s, d) => s + d.value, 0);
   if (total === 0) return <Empty text="Nenhum custo no período." />;
   return (
-    <div className="grid items-center gap-4 sm:grid-cols-[200px_1fr]">
+    <div className="grid items-center gap-4">
       <div className="relative h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -85,7 +78,7 @@ export function CategoryDonut({ data }: { data: { key: CostCategory; value: numb
       </div>
       <ul className="space-y-2 text-sm">
         {items.map((d) => (
-          <li key={d.key} className="flex items-center justify-between gap-3">
+          <li key={d.key} className="flex flex-wrap items-center justify-between gap-x-3">
             <span className="flex items-center gap-2 text-ink-700">
               <span className="size-2.5 rounded-full" style={{ background: CATEGORY_COLORS[d.key] }} />
               {CATEGORY_LABELS[d.key]}
@@ -112,7 +105,7 @@ export function FuelCharts({ data }: { data: { month: string; liters: number; km
             <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} />
             <YAxis tickFormatter={(v) => fmtNumber(Number(v))} width={56} {...axis} />
             <Tooltip formatter={(v) => [`${fmtNumber(Number(v), 1)} L`, "Litros"]} labelFormatter={(l) => monthLabel(String(l))} contentStyle={tooltipStyle} cursor={{ fill: "#f6f6f7" }} />
-            <Bar dataKey="liters" name="Litros" fill="#257de0" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="liters" name="Litros" fill="#1b1b1f" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -125,7 +118,7 @@ export function FuelCharts({ data }: { data: { month: string; liters: number; km
               <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} />
               <YAxis tickFormatter={(v) => fmtNumber(Number(v), 1)} width={40} domain={["auto", "auto"]} {...axis} />
               <Tooltip formatter={(v) => [`${fmtNumber(Number(v), 2)} km/L`, "Consumo"]} labelFormatter={(l) => monthLabel(String(l))} contentStyle={tooltipStyle} />
-              <Line type="monotone" dataKey="kml" name="km/L" stroke="#f47230" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} connectNulls />
+              <Line type="monotone" dataKey="kml" name="km/L" stroke="#e30613" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} connectNulls />
             </LineChart>
           </ResponsiveContainer>
         ) : (
@@ -148,8 +141,8 @@ export function WorkOrdersChart({ data }: { data: { month: string; opened: numbe
         <YAxis allowDecimals={false} width={32} {...axis} />
         <Tooltip labelFormatter={(l) => monthLabel(String(l))} contentStyle={tooltipStyle} cursor={{ fill: "#f6f6f7" }} />
         <Legend wrapperStyle={legendStyle} iconType="circle" iconSize={8} />
-        <Bar dataKey="opened" name="Abertas" fill="#257de0" radius={[4, 4, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="completed" name="Concluídas" fill="#00b894" radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="opened" name="Abertas" fill="#1b1b1f" radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="completed" name="Concluídas" fill="#e30613" radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -159,7 +152,7 @@ const FINE_STATUS = [
   { key: "paid", label: "Pagas", color: "#16a34a" },
   { key: "pending", label: "Pendentes", color: "#f2a600" },
   { key: "overdue", label: "Vencidas", color: "#e30613" },
-  { key: "contested", label: "Em recurso", color: "#257de0" },
+  { key: "contested", label: "Em recurso", color: "#1b1b1f" },
 ] as const;
 
 export function FinesStatusChart({ data }: { data: Record<(typeof FINE_STATUS)[number]["key"], number> }) {
