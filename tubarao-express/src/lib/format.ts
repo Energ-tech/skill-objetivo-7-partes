@@ -68,3 +68,10 @@ export function toLocalInput(v?: string | Date | null) {
 export function fromLocalInput(v: string) {
   return new Date(`${v}:00-03:00`).toISOString();
 }
+
+/** Soma dias a uma data ISO (YYYY-MM-DD). */
+export function addDaysISO(iso: string, days: number) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

@@ -9,7 +9,7 @@ import { FilterBar, FilterSelect } from "@/components/ui/filter-bar";
 import { Table } from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fmtDate, formatPlate, todayISO } from "@/lib/format";
+import { addDaysISO, fmtDate, formatPlate, todayISO } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Documentação da frota" };
 
@@ -19,7 +19,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/app/ve
   const situation = typeof sp.situacao === "string" ? sp.situacao : "";
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const today = todayISO();
-  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const in30 = addDaysISO(today, 30);
   const supabase = await createClient();
   let query = supabase
     .from("vehicle_documents")

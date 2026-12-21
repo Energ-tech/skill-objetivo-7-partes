@@ -84,10 +84,8 @@ export function Sidebar({
 function NavEntry({ item, pathname, badge }: { item: NavItem; pathname: string; badge: number }) {
   const Icon = ICONS[item.icon];
   const active = item.href === "/app" ? pathname === "/app" : pathname === item.href || pathname.startsWith(item.href + "/");
-  const [expanded, setExpanded] = useState(active);
-  useEffect(() => {
-    if (active) setExpanded(true);
-  }, [active]);
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const expanded = toggled ?? active;
   const hasChildren = item.children && item.children.length > 1;
 
   return (
@@ -111,7 +109,7 @@ function NavEntry({ item, pathname, badge }: { item: NavItem; pathname: string; 
         </Link>
         {hasChildren && (
           <button
-            onClick={() => setExpanded((v) => !v)}
+            onClick={() => setToggled(!expanded)}
             className="ml-0.5 rounded-md p-1.5 text-ink-500 hover:bg-white/5 hover:text-white"
             aria-label={expanded ? "Recolher" : "Expandir"}
           >

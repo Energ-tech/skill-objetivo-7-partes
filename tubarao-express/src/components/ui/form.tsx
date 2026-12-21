@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useActionState, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -37,11 +37,12 @@ export function ActionForm({
   const [state, formAction] = useActionState(action, {});
   const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
-  const errorCount = useRef(0);
-  const lastState = useRef<ActionState>(state);
-  if (lastState.current !== state) {
-    lastState.current = state;
-    if (state.ok === false) errorCount.current += 1;
+  // Remonta o formulário após cada erro para reaplicar os valores digitados.
+  const [prevState, setPrevState] = useState<ActionState>(state);
+  const [errorCount, setErrorCount] = useState(0);
+  if (prevState !== state) {
+    setPrevState(state);
+    if (state.ok === false) setErrorCount((n) => n + 1);
   }
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export function ActionForm({
 
   return (
     <Ctx.Provider value={{ state, defaults: merged }}>
-      <form ref={ref} action={formAction} className={className} noValidate key={errorCount.current}>
+      <form ref={ref} action={formAction} className={className} noValidate key={errorCount}>
         {state.ok === false && state.errors && Object.keys(state.errors).length > 0 && (
           <div role="alert" className="mb-4 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
             Corrija os campos destacados antes de salvar.
